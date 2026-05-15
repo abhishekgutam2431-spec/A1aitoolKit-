@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lumina • Creator Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #f8f7f4;
+      --accent: #9c7a4f;
+      --text: #2c2218;
+      --soft: #e8d9c0;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:'Inter',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .wrap{max-width:1280px;margin:0 auto;padding:40px 20px;}
+
+    .logo{
+      font-family:'Playfair Display',serif;
+      font-size:3.6rem;
+      font-weight:700;
+      color:var(--accent);
+      text-align:center;
+      margin-bottom:70px;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));
+      gap:28px;
+    }
+    .card{
+      background:white;
+      border-radius:28px;
+      padding:42px 32px;
+      box-shadow:0 12px 35px rgba(0,0,0,0.09);
+      cursor:pointer;
+      transition:all 0.5s cubic-bezier(0.4,0,0.2,1);
+      border:1px solid var(--soft);
+    }
+    .card:hover{
+      transform:translateY(-20px) scale(1.05);
+      box-shadow:0 30px 60px rgba(156,122,79,0.25);
+    }
+    .card-icon{font-size:3rem;margin-bottom:22px;color:var(--accent);transition:0.4s;}
+    .card:hover .card-icon{transform:scale(1.2) rotate(12deg);}
+
+    #tool-panel{
+      display:none;
+      animation:slideUp 0.7s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes slideUp{
+      from{opacity:0; transform:translateY(80px) scale(0.95);}
+      to{opacity:1; transform:translateY(0) scale(1);}
+    }
+
+    .tool-header{
+      display:flex;
+      align-items:center;
+      gap:20px;
+      margin-bottom:35px;
+    }
+    .back-btn{
+      padding:14px 28px;
+      background:white;
+      border:2px solid var(--accent);
+      color:var(--accent);
+      border-radius:50px;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .back-btn:hover{
+      background:var(--accent);
+      color:white;
+    }
+
+    .tool-card{
+      background:white;
+      border-radius:28px;
+      padding:45px;
+      box-shadow:0 20px 50px rgba(0,0,0,0.12);
+    }
+
+    .loading{
+      display:none;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:60px 0;
+    }
+    .glowing-circle{
+      width:90px;
+      height:90px;
+      border:6px solid var(--soft);
+      border-top:6px solid var(--accent);
+      border-radius:50%;
+      animation:spin 1.2s linear infinite;
+      box-shadow:0 0 30px var(--accent);
+    }
+    @keyframes spin{to{transform:rotate(360deg);}}
+
+    textarea, input{
+      width:100%;
+      padding:20px;
+      border:2px solid var(--soft);
+      border-radius:18px;
+      background:#fdfaf5;
+      margin:25px 0;
+    }
+    textarea:focus, input:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 6px rgba(156,122,79,0.15);
+    }
+
+    .btn{
+      background:linear-gradient(135deg, #9c7a4f, #c9a66b);
+      color:white;
+      padding:18px;
+      border:none;
+      border-radius:18px;
+      font-weight:700;
+      width:100%;
+      cursor:pointer;
+      margin-top:15px;
+    }
+    .btn:hover{transform:translateY(-5px);}
+
+    .output{
+      margin-top:35px;
+      padding:35px;
+      background:#fdfaf5;
+      border-radius:22px;
+      border:1px solid var(--soft);
+      min-height:240px;
+      line-height:1.8;
+      display:none;
+    }
+    .output.lit{display:block;}
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="logo">Lumina</div>
+
+  <div id="screen-cards">
+    <div class="cards">
+      <div class="card" onclick="openTool(0)"><div class="card-icon"><i class="fa-solid fa-robot"></i></div><h3>AI Assistant</h3><p>Kuch bhi poochho</p></div>
+      <div class="card" onclick="openTool(1)"><div class="card-icon"><i class="fa-solid fa-pen-nib"></i></div><h3>Caption Generator</h3><p>Viral captions</p></div>
+      <div class="card" onclick="openTool(2)"><div class="card-icon"><i class="fa-solid fa-video"></i></div><h3>Reel Ideas</h3><p>Scroll-stopping hooks</p></div>
+      <div class="card" onclick="openTool(3)"><div class="card-icon"><i class="fa-solid fa-hashtag"></i></div><h3>Hashtag Generator</h3><p>Smart hashtags</p></div>
+      <div class="card" onclick="openTool(4)"><div class="card-icon"><i class="fa-solid fa-lightbulb"></i></div><h3>Viral Ideas</h3><p>Content ideas</p></div>
+      <div class="card" onclick="openTool(5)"><div class="card-icon"><i class="fa-solid fa-chart-line"></i></div><h3>Growth Tips</h3><p>Algorithm hacks</p></div>
+    </div>
+  </div>
+
+  <div id="tool-panel">
+    <div class="tool-header">
+      <button class="back-btn" onclick="goBack()">← All Tools</button>
+      <h1 id="tool-title" style="font-family:'Playfair Display',serif; font-size:2.6rem; margin-left:20px;"></h1>
+    </div>
+    <div class="tool-card" id="tool-content"></div>
+  </div>
+</div>
+
+<script>
+const API_KEY = "AIzaSyCdbwTvH-_mCy1zRirSh6C_NdIAc9ajJ_4";
+
+async function callGemini(prompt) {
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+    });
+    const data = await res.json();
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || "Kuch nahi mila";
+  } catch(e) {
+    return "Internet check karo ya key limit khatam ho gayi";
+  }
+}
+
+function showLoading() {
+  const loading = document.getElementById('loading');
+  const output = document.getElementById('output');
+  if(loading) loading.style.display = 'flex';
+  if(output) output.style.display = 'none';
+}
+
+function done(text) {
+  const loading = document.getElementById('loading');
+  const output = document.getElementById('output');
+  if(loading) loading.style.display = 'none';
+  if(output){
+    output.innerHTML = text.replace(/\n/g, '<br><br>');
+    output.classList.add('lit');
+    output.style.display = 'block';
+  }
+}
+
+function openTool(n) {
+  document.getElementById('screen-cards').style.display = 'none';
+  document.getElementById('tool-panel').style.display = 'block';
+
+  let title = "", html = "";
+
+  if(n === 0){
+    title = "AI Assistant";
+    html = `<textarea id="inp" rows="6" placeholder="Kya help chahiye?"></textarea>
+            <button class="btn" onclick="generalAsk()">Ask AI</button>
+            <div id="loading" class="loading">
+              <div class="glowing-circle"></div>
+              <p style="margin-top:25px;color:#8c6f4f;">AI soch raha hai...</p>
+            </div>
+            <div class="output" id="output"></div>`;
+  } else if(n === 1){
+    title = "Caption Generator";
+    html = `<input type="text" id="inp" placeholder="Topic daalo"><button class="btn" onclick="genCaption()">Generate Captions</button>
+            <div id="loading" class="loading"><div class="glowing-circle"></div><p>Captions bana raha hoon...</p></div>
+            <div class="output" id="output"></div>`;
+  } else if(n === 2){
+    title = "Reel Ideas";
+    html = `<input type="text" id="inp" placeholder="Niche daalo"><button class="btn" onclick="genReel()">Generate Reel Ideas</button>
+            <div id="loading" class="loading"><div class="glowing-circle"></div><p>Ideas soch raha hoon...</p></div>
+            <div class="output" id="output"></div>`;
+  } else if(n === 3){
+    title = "Hashtag Generator";
+    html = `<input type="text" id="inp" placeholder="Topic daalo"><button class="btn" onclick="genHashtag()">Generate Hashtags</button>
+            <div id="loading" class="loading"><div class="glowing-circle"></div><p>Hashtags nikaal raha hoon...</p></div>
+            <div class="output" id="output"></div>`;
+  } else if(n === 4){
+    title = "Viral Ideas";
+    html = `<input type="text" id="inp" placeholder="Niche daalo"><button class="btn" onclick="genIdeas()">Generate Viral Ideas</button>
+            <div id="loading" class="loading"><div class="glowing-circle"></div><p>Ideas generate kar raha hoon...</p></div>
+            <div class="output" id="output"></div>`;
+  } else if(n === 5){
+    title = "Growth Tips";
+    html = `<button class="btn" onclick="genGrowth()">Get Growth Tips</button>
+            <div id="loading" class="loading"><div class="glowing-circle"></div><p>Tips soch raha hoon...</p></div>
+            <div class="output" id="output"></div>`;
+  }
+
+  document.getElementById('tool-title').textContent = title;
+  document.getElementById('tool-content').innerHTML = html;
+}
+
+function goBack() {
+  document.getElementById('tool-panel').style.display = 'none';
+  document.getElementById('screen-cards').style.display = 'block';
+}
+
+// Tool Functions
+async function generalAsk(){ 
+  const val = document.getElementById('inp').value.trim();
+  if(!val) return;
+  showLoading();
+  const res = await callGemini(val);
+  done(res);
+}
+async function genCaption(){ 
+  const val = document.getElementById('inp').value.trim() || "content";
+  showLoading();
+  const res = await callGemini(`Is topic par 5 viral Instagram captions banao: ${val}`);
+  done(res);
+}
+async function genReel(){ 
+  const val = document.getElementById('inp').value.trim() || "motivation";
+  showLoading();
+  const res = await callGemini(`Is niche ke liye 6 zabardast reel ideas banao: ${val}`);
+  done(res);
+}
+async function genHashtag(){ 
+  const val = document.getElementById('inp').value.trim() || "tech";
+  showLoading();
+  const res = await callGemini(`Is topic ke liye 25 best hashtags banao: ${val}`);
+  done(res);
+}
+async function genIdeas(){ 
+  const val = document.getElementById('inp').value.trim() || "tech";
+  showLoading();
+  const res = await callGemini(`Is niche ke liye 7 viral content ideas banao: ${val}`);
+  done(res);
+}
+async function genGrowth(){ 
+  showLoading();
+  const res = await callGemini("Creator ke liye top 8 growth tips aur algorithm hacks batao");
+  done(res);
+}
+</script>
+</body>
+</html>
